@@ -7,20 +7,15 @@
 [user]
 	signingkey = ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA3/RrZNwP0NG01kro0XfRx+JIa1s4eCImyW8UUlEDxX
 	name = Gabriel Montañola
-	email = gabriel@montanola.com
-[diff]
-  tool = difftastic
-  external = difft
-[difftool]
-  prompt = false
-[difftool "difftastic"]
-  cmd = difft "$LOCAL" "$REMOTE"
-[pager]
-  difftool = true
+	email = {{ .email }}
 [init]
 	defaultBranch = main
 [alias]
 	root = rev-parse --show-toplevel
 	rebase-default = "!f() { DEFAULT=$(git symbolic-ref refs/remotes/origin/HEAD | sed \"s@^refs/remotes/origin/@@\"); git fetch origin && git rebase $(git merge-base HEAD origin/$DEFAULT) --onto=origin/$DEFAULT; }; f"
+	gsm = !git switch $(git symbolic-ref refs/remotes/origin/HEAD | sed \"s@^refs/remotes/origin/@@\")
 [rerere]
 	enabled = true
+	autoUpdate = true
+[core]
+	hooksPath = {{ .chezmoi.homeDir }}/.config/git/hooks

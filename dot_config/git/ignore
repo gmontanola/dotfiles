@@ -1,0 +1,6 @@
+**/.cursor/**
+**/.vscode/**
+**/.aider*
+
+**/.claude/settings.local.json
+**/.mcp.json

@@ -1,2 +1,12 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/jesseduffield/lazygit/master/schema/config.json
+gui:
+  nerdFontsVersion: "3"
+  authorColors:
+    'Gabriel Montañola': 'red'
+    '*': 'white'
 git:
-    overrideGpg: true
+  overrideGpg: true
+  diffRenderers:
+    - command: diff-so-fancy
+    - command: difft --color=always
+      type: extDiff

@@ -1,0 +1,9 @@
+{{- /* Asked once per machine by `chezmoi init`; the answers land in       */ -}}
+{{- /* ~/.config/chezmoi/chezmoi.toml, which is local-only and never       */ -}}
+{{- /* committed — that is what keeps addresses out of this public repo.   */ -}}
+{{- $machine := promptChoiceOnce . "machine" "Machine type" (list "work" "personal") -}}
+{{- $email := promptStringOnce . "email" "Git email address" -}}
+
+[data]
+    machine = {{ $machine | quote }}
+    email = {{ $email | quote }}

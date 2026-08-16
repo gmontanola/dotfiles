@@ -19,3 +19,13 @@ symbol = "  "
 
 [nodejs]
 symbol = " "
+
+[kubernetes]
+disabled = true
+detect_folders = ["helm"]
+
+[docker_context]
+disabled = true
+
+[package]
+disabled = true

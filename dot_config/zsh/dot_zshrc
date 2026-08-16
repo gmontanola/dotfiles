@@ -201,6 +201,8 @@ fi
 command -v fzf      &>/dev/null && source <(fzf --zsh)
 command -v mise     &>/dev/null && eval "$(mise activate zsh)"
 command -v zoxide   &>/dev/null && eval "$(zoxide init zsh)"
+# fnox ships via mise, so this has to come after mise activate above
+command -v fnox     &>/dev/null && eval "$(fnox activate zsh)"
 [[ -f $HOME/.cargo/env ]] && . "$HOME/.cargo/env"
 
 ## Plugin sources (zsh-vi-mode first, autosuggestions before the highlighter)

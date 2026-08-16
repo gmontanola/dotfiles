@@ -1,0 +1,6 @@
+
+fpath=(/Users/gabriel/.granted/zsh_autocomplete/assume/ $fpath)
+
+fpath=(/Users/gabriel/.granted/zsh_autocomplete/granted/ $fpath)
+
+alias assume=". assume"

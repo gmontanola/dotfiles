@@ -1,115 +1,21 @@
-# zsh
-plugins_path=$ZDOTDIR/plugins
-fpath+=$ZDOTDIR/completions
+## Terminal integration
+if [[ -n $GHOSTTY_RESOURCES_DIR ]]; then
+  source "$GHOSTTY_RESOURCES_DIR"/shell-integration/zsh/ghostty-integration
+fi
 
-## env
+
+## Environment
 export EDITOR=nvim
+export BAT_THEME="Catppuccin Macchiato"
 
-## brew
-if type brew &>/dev/null
-then
-  FPATH="$(brew --prefix)/share/zsh/site-functions:${FPATH}"
-fi
+# 1Password SSH agent — only if socket exists
+_op_sock=~/Library/Group\ Containers/2BUA8C4S2C.com.1password/t/agent.sock
+[[ -S $_op_sock ]] && export SSH_AUTH_SOCK=$_op_sock
+unset _op_sock
 
-function zcompile-many() {
-  local f
-  for f; do zcompile -R -- "$f".zwc "$f"; done
-}
-
-# Menu like completion selection                                                                                  
-zstyle ':completion:*' menu select                                                                                
-
-# Case-Insensitive matching                                                                                       
-zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}' 
-
-# emacs for now
-bindkey -e
-bindkey "^[[1;2C" forward-word
-bindkey "^[[1;2D" backward-word
-autoload -z edit-command-line
-zle -N edit-command-line
-bindkey "^X^E" edit-command-line
-
-# Load plugins
-if [[ ! -e $ZDOTDIR/plugins/zsh-autosuggestions ]]; then
-  git clone --depth=1 https://github.com/zsh-users/zsh-autosuggestions.git $ZDOTDIR/plugins/zsh-autosuggestions
-  zcompile-many $ZDOTDIR/plugins/zsh-autosuggestions/{zsh-autosuggestions.zsh,src/**/*.zsh}
-fi
-if [[ ! -e $ZDOTDIR/plugins/fast-syntax-highlighting ]]; then
-  git clone --depth=1 https://github.com/zdharma-continuum/fast-syntax-highlighting.git $ZDOTDIR/plugins/fast-syntax-highlighting
-  zcompile-many $ZDOTDIR/plugins/fast-syntax-highlighting/{fast-syntax-highlighting.plugin.zsh,**/*.zsh}
-fi
-if [[ ! -e $ZDOTDIR/plugins/fzf-tab ]]; then
-  git clone --depth=1 https://github.com/Aloxaf/fzf-tab.git $ZDOTDIR/plugins/fzf-tab
-  zcompile-many $ZDOTDIR/plugins/fzf-tab/fzf-tab.zsh
-fi
-if [[ ! -e $ZDOTDIR/plugins/zsh-completions ]]; then
-  git clone --depth=1 https://github.com/zsh-users/zsh-completions.git $ZDOTDIR/plugins/zsh-completions
-  zcompile-many $ZDOTDIR/plugins/zsh-completions/zsh-completions.plugin.zsh
-fi
-
-autoload -Uz zrecompile
-autoload -Uz compinit
-dump=$ZSH_COMPDUMP
-
-if [[ -s $dump(#qN.mh+24) && (! -s "$dump.zwc" || "$dump" -nt "$dump.zwc") ]]; then
-    compinit -i d $ZSH_COMPDUMP
-    zrecompile $ZSH_COMPDUMP
-fi
-compinit -C
-
-export PATH="$PATH:/Users/$USER/.local/bin"
-
-# Compile plugins.
-[[ $ZDOTDIR/.zcompdump.zwc -nt $ZDOTDIR/.zcompdump ]] || zcompile-many $ZDOTDIR/.zcompdump
-unfunction zcompile-many
-
-## 1password
-export SSH_AUTH_SOCK=~/Library/Group\ Containers/2BUA8C4S2C.com.1password/t/agent.sock
-
-## alias
-alias k='kubectl'                                                                                                 
-alias ls='eza -bh --group-directories-first'                                                                      
-alias ll='ls -l --git --icons=always'                                                                                            
-alias l='ll -a'                                                                                                   
-alias lr='ll -T'                                                                                                  
-alias lx='ll -sextension'                                                                                         
-alias lk='ll -ssize'                                                                                              
-alias lt='ll -smodified'                                                                                          
-alias lc='ll -schanged'                                                                                           
-alias l.='ls -d .*'                                                                                               
-alias mv='mv -i'                                                                                                  
-alias cp='cp -i'                                                                                                  
-alias grep='grep --color=auto'                                                                                    
-alias ..="cd .."                                                                                                  
-alias bzip2='pbzip2'                                                                                              
-alias bunzip2='pbzip2 -d'                                                                                         
-alias gzip='pigz'                                                                                                 
-alias gunzip='pigz -d'                                                                                            
-alias xz='pixz'
-alias cdr='cd $(git root)'
-
-## fzf
-source <(fzf --zsh)
-
-## atuin
-eval "$(atuin init zsh)"
-
-## mise
-eval "$(mise activate zsh)"
-
-## zoxide
-eval "$(zoxide init zsh)"
-
-## uv
-. "$HOME/.cargo/env"
-
-
-source $plugins_path/catppuccin_mocha-zsh-syntax-highlighting.zsh
-source $plugins_path/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh
-source $plugins_path/fzf-tab/fzf-tab.zsh
-source $plugins_path/zsh-autosuggestions/zsh-autosuggestions.zsh
-source $plugins_path/zsh-completions/zsh-completions.plugin.zsh
+# PATH: dedup + prepend user bins
+typeset -U path PATH
+path=($HOME/.local/bin ${KREW_ROOT:-$HOME/.krew}/bin "$path[@]")
 
 export FZF_DEFAULT_OPTS=" \
 --color=bg+:#363a4f,bg:#24273a,spinner:#f4dbd6,hl:#ed8796 \
@@ -117,10 +23,197 @@ export FZF_DEFAULT_OPTS=" \
 --color=marker:#b7bdf8,fg+:#cad3f5,prompt:#c6a0f6,hl+:#ed8796 \
 --color=selected-bg:#494d64 \
 --multi"
-fast-theme XDG:catppuccin-macchiato --quiet
-export BAT_THEME="Catppuccin Macchiato"
 
-## starship
-eval "$(starship init zsh)"
+## History
+# Set here rather than inherited from /etc/zshrc, which macOS rewrites on
+# update. Atuin owns interactive recall; this is the plain-text backing store
+# and what !!/!$/^[. read from.
+HISTFILE="$ZDOTDIR/.zsh_history"
+HISTSIZE=100000
+SAVEHIST=100000
+setopt inc_append_history   # write as commands run, not only on clean exit
+# Deliberately NOT share_history: it interleaves other terminals into up-arrow.
 
-alias claude="/Users/gabriel/.claude/local/claude"
+## fpath
+plugins_path=$ZDOTDIR/plugins
+fpath+=$ZDOTDIR/completions
+fpath+=$plugins_path/zsh-completions/src
+
+[[ -d /opt/homebrew/share/zsh/site-functions ]] && \
+  FPATH="/opt/homebrew/share/zsh/site-functions:${FPATH}"
+
+## Plugin install (idempotent, error-checked)
+function zcompile-many() {
+  local f
+  for f; do zcompile -R -- "$f".zwc "$f"; done
+}
+
+# Returns 0 on fresh install (caller compiles), 1 if already installed, 2 on failure
+function _install_plugin() {
+  local name=$1 url=$2
+  local dir=$plugins_path/$name
+  [[ -e $dir ]] && return 1
+  if ! git clone --depth=1 "$url" "$dir"; then
+    print -u2 "zsh-plugin: clone failed for $name"
+    rm -rf "$dir"
+    return 2
+  fi
+  return 0
+}
+
+_install_plugin zsh-autosuggestions https://github.com/zsh-users/zsh-autosuggestions.git
+[[ $? -eq 0 ]] && zcompile-many $plugins_path/zsh-autosuggestions/{zsh-autosuggestions.zsh,src/**/*.zsh}
+
+_install_plugin fzf-tab https://github.com/Aloxaf/fzf-tab.git
+[[ $? -eq 0 ]] && zcompile-many $plugins_path/fzf-tab/fzf-tab.zsh
+
+_install_plugin zsh-completions https://github.com/zsh-users/zsh-completions.git
+[[ $? -eq 0 ]] && zcompile-many $plugins_path/zsh-completions/zsh-completions.plugin.zsh
+
+_install_plugin zsh-vi-mode https://github.com/jeffreytse/zsh-vi-mode.git
+[[ $? -eq 0 ]] && zcompile-many $plugins_path/zsh-vi-mode/zsh-vi-mode.plugin.zsh
+
+unfunction _install_plugin
+
+# Manual updater: run when you want fresh plugin versions
+function zsh-plugin-update() {
+  local p=${plugins_path:?plugins_path unset}
+  local d
+  for d in $p/*(/N); do
+    print "Updating ${d:t}..."
+    git -C "$d" pull --quiet --ff-only || print -u2 "  failed: ${d:t}"
+  done
+  print "Restart shell to recompile."
+}
+
+## Completions
+autoload -Uz zrecompile
+autoload -Uz compinit
+ZSH_COMPDUMP="$ZDOTDIR/.zcompdump"
+
+# Dump newer than 24h -> trust it (-C skips the fpath scan). Otherwise rescan,
+# so newly installed tools' completions actually get picked up.
+# NB: [[ ]] does not glob; (#q...) forces it and needs EXTENDED_GLOB, which is
+# scoped here via localoptions rather than turned on shell-wide.
+function _zcompdump_fresh() {
+  setopt localoptions extendedglob
+  [[ -n $1(#qN.mh-24) ]]
+}
+
+if _zcompdump_fresh "$ZSH_COMPDUMP"; then
+    compinit -C -d "$ZSH_COMPDUMP"
+else
+    compinit -i -d "$ZSH_COMPDUMP"
+    zrecompile "$ZSH_COMPDUMP"
+fi
+unfunction _zcompdump_fresh
+
+[[ $ZSH_COMPDUMP.zwc -nt $ZSH_COMPDUMP ]] || zcompile-many $ZSH_COMPDUMP
+unfunction zcompile-many
+
+## zstyles
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
+
+## Keybindings
+# zsh-vi-mode's default (NEX) readkey engine sets this itself; kept as a
+# fallback for when zvm isn't loaded. Not exported — it's a shell param.
+KEYTIMEOUT=1
+autoload -Uz edit-command-line
+zle -N edit-command-line
+
+# zsh-vi-mode lazy-loads bindkeys; register custom binds in this hook so they survive
+function zvm_after_init() {
+  bindkey "^[[1;2C" forward-word
+  bindkey "^[[1;2D" backward-word
+  bindkey -M viins '^?' backward-delete-char
+  bindkey -M viins '^H' backward-delete-char
+  bindkey -M viins '^W' backward-kill-word
+  bindkey -M viins '^U' backward-kill-line
+  bindkey -M viins '^A' beginning-of-line
+  bindkey -M viins '^E' end-of-line
+  bindkey -M viins '^X^E' edit-command-line
+  bindkey -M vicmd '^X^E' edit-command-line
+  # Shift+Enter -> literal newline. Ghostty sends \n (^J) for it via
+  # `keybind = shift+enter=text:\n`; Enter itself is ^M and still accept-line.
+  bindkey -M viins '^J' self-insert-unmeta
+  if command -v atuin &>/dev/null; then
+    eval "$(atuin init zsh)"
+    # atuin also grabs vicmd 'k'. Up-arrow already covers history search, so
+    # hand k back to vi line movement — keeps it symmetric with j.
+    bindkey -M vicmd 'k' up-line-or-history
+  fi
+}
+
+## Aliases
+# eza-backed file listing
+if command -v eza &>/dev/null; then
+  alias ls='eza -bh --group-directories-first'
+  alias ll='ls -l --git --icons=always'
+  alias l='ll -a'
+  alias lr='ll -T'
+  alias lx='ll -sextension'
+  alias lk='ll -ssize'
+  alias lt='ll -smodified'
+  alias lc='ll -schanged'
+fi
+alias l.='ls -d .*'
+
+alias mv='mv -i'
+alias cp='cp -i'
+alias grep='grep --color=auto'
+alias ..="cd .."
+
+# Parallel compressors (fall through to standard tools if missing)
+command -v pbzip2 &>/dev/null && { alias bzip2='pbzip2'; alias bunzip2='pbzip2 -d'; }
+command -v pigz   &>/dev/null && { alias gzip='pigz'; alias gunzip='pigz -d'; }
+command -v pixz   &>/dev/null && alias xz='pixz'
+
+alias cdr='cd "$(git root)"'
+
+# kubectl
+if command -v kubectl &>/dev/null; then
+  alias k='kubectl'
+  compdef k=kubectl
+fi
+
+# Claude one-shots (non-interactive, no session)
+if command -v claude &>/dev/null; then
+  # ask: quick question. Pretty markdown when on a terminal, raw when piped.
+  function ask() {
+    if [[ -t 1 ]] && command -v glow &>/dev/null; then
+      claude -p --model haiku "$*" | glow -
+    else
+      claude -p --model haiku "$*"
+    fi
+  }
+  # please: describe a task, get the command loaded into your prompt buffer
+  # (review it, hit Enter to run — never executes blind)
+  function please() {
+    local cmd
+    cmd=$(claude -p --model haiku \
+      "Output exactly one ${SHELL:t} command for this task, as raw text: no markdown, no backticks, no explanation. Task: $*") || return
+    print -z -- "$cmd"
+  }
+fi
+
+## Tool activations (guarded)
+command -v fzf      &>/dev/null && source <(fzf --zsh)
+command -v mise     &>/dev/null && eval "$(mise activate zsh)"
+command -v zoxide   &>/dev/null && eval "$(zoxide init zsh)"
+[[ -f $HOME/.cargo/env ]] && . "$HOME/.cargo/env"
+
+## Plugin sources (zsh-vi-mode first, autosuggestions before the highlighter)
+[[ -f $plugins_path/zsh-vi-mode/zsh-vi-mode.plugin.zsh ]] && \
+  source $plugins_path/zsh-vi-mode/zsh-vi-mode.plugin.zsh
+[[ -f $plugins_path/fzf-tab/fzf-tab.zsh ]] && \
+  source $plugins_path/fzf-tab/fzf-tab.zsh
+[[ -f $plugins_path/zsh-autosuggestions/zsh-autosuggestions.zsh ]] && \
+  source $plugins_path/zsh-autosuggestions/zsh-autosuggestions.zsh
+
+# Syntax highlighting — must come after autosuggestions. Provides a
+# _zsh_highlight shim, so no separate fast-syntax-highlighting is needed.
+command -v zsh-patina &>/dev/null && eval "$(zsh-patina activate)"
+
+## Prompt
+command -v starship &>/dev/null && eval "$(starship init zsh)"

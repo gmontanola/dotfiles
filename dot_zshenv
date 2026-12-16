@@ -1,0 +1,2 @@
+# Keep this in ~ so a new Mac finds the remaining startup files without /etc changes.
+export ZDOTDIR="$HOME/.config/zsh"

@@ -1,0 +1,20 @@
+[tools]
+actionlint = "latest"
+bun = "latest"
+cosign = "latest"
+helm = "4"
+k9s = "latest"
+kubectl = "1.35"
+node = "latest"
+"npm:@shortcut-cli/shortcut-cli" = "latest"
+python = "3.14"
+ruff = "latest"
+terraform = "latest"
+uv = "latest"
+zizmor = "latest"
+
+[settings]
+idiomatic_version_file_enable_tools = ["python"]
+
+[settings.github]
+credential_command = 'gh auth token --hostname "$MISE_CREDENTIALS_HOST"'

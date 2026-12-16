@@ -1,6 +1,12 @@
-# Plugins are git-cloned at first shell start by .zshrc, and updated with
-# `zsh-plugin-update`. Tracking them here once produced ~70 empty source dirs.
+# Leave pre-migration Git checkouts alone. New plugins live under ~/.local/share.
 .config/zsh/plugins
+.config/zsh/completions/_kubectl
+.config/zsh/.chezmoi-migration
+
+# Keep personal mise settings independent of the work toolchain.
+{{ if ne .machine "work" }}
+.config/mise
+{{ end }}
 
 # Generated zsh state
 .config/zsh/.zcompdump*

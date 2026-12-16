@@ -1,0 +1,21 @@
+# Update by changing the pinned commit, then run chezmoi apply.
+
+[".local/share/zsh/plugins/fzf-tab"]
+    type = "archive"
+    url = "https://github.com/Aloxaf/fzf-tab/archive/24105b15714bfec37989ed5c5b6e60f572253019.tar.gz"
+    stripComponents = 1
+
+[".local/share/zsh/plugins/zsh-autosuggestions"]
+    type = "archive"
+    url = "https://github.com/zsh-users/zsh-autosuggestions/archive/85919cd1ffa7d2d5412f6d3fe437ebdbeeec4fc5.tar.gz"
+    stripComponents = 1
+
+[".local/share/zsh/plugins/zsh-completions"]
+    type = "archive"
+    url = "https://github.com/zsh-users/zsh-completions/archive/496e684ffa1bc6bb7f89aada79943a40f10b2a00.tar.gz"
+    stripComponents = 1
+
+[".local/share/zsh/plugins/zsh-vi-mode"]
+    type = "archive"
+    url = "https://github.com/jeffreytse/zsh-vi-mode/archive/53cb53bf8c9bdab5f558cafaea01f4c6e6f7a3d0.tar.gz"
+    stripComponents = 1

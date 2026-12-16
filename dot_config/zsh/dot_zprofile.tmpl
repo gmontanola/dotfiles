@@ -1,5 +1,13 @@
-eval "$(/opt/homebrew/bin/brew shellenv)"
+# Login PATH and fpath for Apple Silicon and Intel Macs.
+for _brew in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+  if [[ -x $_brew ]]; then
+    eval "$("$_brew" shellenv zsh)"
+    break
+  fi
+done
+unset _brew
 {{ if eq .machine "personal" }}
-# Added by OrbStack: command-line tools and integration
-source ~/.orbstack/shell/init.zsh 2>/dev/null || :
+if [[ -r ~/.orbstack/shell/init.zsh ]]; then
+  source ~/.orbstack/shell/init.zsh
+fi
 {{ end -}}

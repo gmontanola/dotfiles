@@ -1,8 +1,8 @@
 [tools]
-actionlint = "latest"
 bun = "latest"
 cosign = "latest"
 helm = "4"
+jactionlint = "latest"
 k9s = "latest"
 kubectl = "1.35"
 node = "latest"

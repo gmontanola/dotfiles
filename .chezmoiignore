@@ -1,6 +1,7 @@
 # Leave pre-migration Git checkouts alone. New plugins live under ~/.local/share.
 .config/zsh/plugins
 .config/zsh/completions/_kubectl
+.config/zsh/completions/_mise
 .config/zsh/.chezmoi-migration
 
 # Keep personal mise settings independent of the work toolchain.

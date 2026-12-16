@@ -33,9 +33,9 @@ SAVEHIST=100000
 setopt inc_append_history   # write as commands run, not only on clean exit
 # Deliberately NOT share_history: it interleaves other terminals into up-arrow.
 
-# Expose mise tools before checking for kubectl, fnox and other commands.
-(( $+commands[mise] )) && eval "$(mise activate zsh)"
+# Cargo may prepend ~/.cargo/bin. Activate mise last so its tools take priority.
 [[ -r $HOME/.cargo/env ]] && source "$HOME/.cargo/env"
+(( $+commands[mise] )) && eval "$(mise activate zsh)"
 
 # Prefer chezmoi's pinned archives. Keep existing Git checkouts usable offline.
 typeset -A _plugins

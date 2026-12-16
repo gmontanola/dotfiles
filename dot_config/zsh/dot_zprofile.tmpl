@@ -6,6 +6,11 @@ for _brew in /opt/homebrew/bin/brew /usr/local/bin/brew; do
   fi
 done
 unset _brew
+
+# Non-interactive login shells skip .zshrc and still need to find mise.run's binary.
+if [[ -x $HOME/.local/bin/mise && :$PATH: != *:$HOME/.local/bin:* ]]; then
+  path+=("$HOME/.local/bin")
+fi
 {{ if eq .machine "personal" }}
 if [[ -r ~/.orbstack/shell/init.zsh ]]; then
   source ~/.orbstack/shell/init.zsh

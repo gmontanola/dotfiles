@@ -1,0 +1,15 @@
+#!/bin/sh
+# The standalone mise installer doesn't ship Homebrew's zsh completion.
+# Binary mtime: {{ with stat (joinPath .chezmoi.homeDir ".local/bin/mise") }}{{ .modTime }}{{ end }}
+set -eu
+mise="$HOME/.local/bin/mise"
+[ -x "$mise" ] || exit 0
+tmp=$(mktemp ./_mise.XXXXXXXX)
+trap 'rm -f "$tmp"' EXIT
+"$mise" completion zsh > "$tmp"
+grep -q '^#compdef mise' "$tmp"
+zsh -fn "$tmp"
+if ! cmp -s "$tmp" _mise; then
+  chmod 644 "$tmp"
+  mv -f "$tmp" _mise
+fi

@@ -47,7 +47,6 @@ unset _name
 
 source "$ZDOTDIR/completion.zsh"
 source "$ZDOTDIR/aliases.zsh"
-source "$ZDOTDIR/functions.zsh"
 source "$ZDOTDIR/keybindings.zsh"
 
 (( $+commands[fzf] )) && source <(fzf --zsh)

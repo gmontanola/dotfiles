@@ -1,13 +1,22 @@
-# zsh-vi-mode's default (NEX) readkey engine sets this itself; kept as a
-# fallback for when zvm isn't loaded. Not exported — it's a shell param.
-KEYTIMEOUT=1
+# zsh-vi-mode's default (NEX) readkey engine uses ZVM_KEYTIMEOUT /
+# ZVM_ESCAPE_KEYTIMEOUT; this is only a fallback when zvm isn't loaded.
+# Keep >=15 (150ms) so multi-key sequences like ^X^E still work.
+KEYTIMEOUT=15
 autoload -Uz edit-command-line
 zle -N edit-command-line
 
 # zsh-vi-mode lazy-loads bindkeys; register custom binds in this hook so they survive
 function zvm_after_init() {
-  bindkey "^[[1;2C" forward-word
-  bindkey "^[[1;2D" backward-word
+  # Word movement: Option+Arrow (Ghostty unbinds alt+left/right), Esc+b/f,
+  # Ctrl+Arrow, and Shift+Arrow.
+  bindkey -M viins "^[[1;3C" forward-word
+  bindkey -M viins "^[[1;3D" backward-word
+  bindkey -M viins "^[f" forward-word
+  bindkey -M viins "^[b" backward-word
+  bindkey -M viins "^[[1;5C" forward-word
+  bindkey -M viins "^[[1;5D" backward-word
+  bindkey -M viins "^[[1;2C" forward-word
+  bindkey -M viins "^[[1;2D" backward-word
   bindkey -M viins '^?' backward-delete-char
   bindkey -M viins '^H' backward-delete-char
   bindkey -M viins '^W' backward-kill-word

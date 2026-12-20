@@ -1,7 +1,7 @@
 # eza-backed file listing
 if command -v eza &>/dev/null; then
   alias ls='eza -bh --group-directories-first'
-  alias ll='ls -l --git --icons=always'
+  alias ll='ls -l --git --icons=auto'
   alias l='ll -a'
   alias lr='ll -T'
   alias lx='ll -sextension'
@@ -9,7 +9,12 @@ if command -v eza &>/dev/null; then
   alias lt='ll -smodified'
   alias lc='ll -schanged'
 fi
-alias l.='ls -d .*'
+function l.() {
+  local -a dots=(.*(N))
+  if (( $#dots )); then
+    ls -d -- "${dots[@]}"
+  fi
+}
 
 alias mv='mv -i'
 alias cp='cp -i'

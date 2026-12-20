@@ -1,7 +1,15 @@
 #!/bin/sh
 # Regenerate on a new kubectl installation. Keep the previous file on failure.
-# Binary mtime: {{ with lookPath "kubectl" }}{{ (stat .).modTime }}{{ end }}
+{{- $kubectl := lookPath "kubectl" -}}
+{{- if not $kubectl -}}
+  {{- $mise := lookPath "mise" | default (joinPath .chezmoi.homeDir ".local/bin/mise") -}}
+  {{- if stat $mise -}}
+    {{- $kubectl = output "sh" "-c" (printf "%q which kubectl 2>/dev/null || true" $mise) | trim -}}
+  {{- end -}}
+{{- end }}
+# Binary mtime: {{ with $kubectl }}{{ with stat . }}{{ .modTime }}{{ end }}{{ end }}
 set -eu
+PATH="$HOME/.local/bin:$PATH"
 kubectl=$(command -v kubectl || mise which kubectl 2>/dev/null) || exit 0
 [ -x "$kubectl" ] || exit 0
 tmp=$(mktemp ./_kubectl.XXXXXXXX)

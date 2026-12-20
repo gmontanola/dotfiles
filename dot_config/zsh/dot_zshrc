@@ -1,5 +1,5 @@
 # Ghostty may already have initialized via its own ZDOTDIR bootstrap.
-if [[ -n $GHOSTTY_RESOURCES_DIR && -r $GHOSTTY_RESOURCES_DIR/shell-integration/zsh/ghostty-integration ]]; then
+if (( ! $+_ghostty_state )) && [[ -n $GHOSTTY_RESOURCES_DIR && -r $GHOSTTY_RESOURCES_DIR/shell-integration/zsh/ghostty-integration ]]; then
   source "$GHOSTTY_RESOURCES_DIR/shell-integration/zsh/ghostty-integration"
 fi
 
@@ -31,6 +31,8 @@ HISTFILE="$ZDOTDIR/.zsh_history"
 HISTSIZE=100000
 SAVEHIST=100000
 setopt inc_append_history   # write as commands run, not only on clean exit
+setopt hist_ignore_space    # skip commands prefixed with a leading space
+setopt hist_ignore_dups     # don't record consecutive duplicate commands
 # Deliberately NOT share_history: it interleaves other terminals into up-arrow.
 
 # Cargo may prepend ~/.cargo/bin. Activate mise last so its tools take priority.

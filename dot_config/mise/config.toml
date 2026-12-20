@@ -17,4 +17,4 @@ zizmor = "latest"
 idiomatic_version_file_enable_tools = ["python"]
 
 [settings.github]
-credential_command = 'gh auth token --hostname "$MISE_CREDENTIALS_HOST"'
+credential_command = 'gh auth token --hostname "$MISE_CREDENTIAL_HOST"'

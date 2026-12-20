@@ -7,9 +7,14 @@ for _brew in /opt/homebrew/bin/brew /usr/local/bin/brew; do
 done
 unset _brew
 
-# Non-interactive login shells skip .zshrc and still need to find mise.run's binary.
+# Non-interactive login shells skip .zshrc and still need to find mise and its
+# shims (editors, IDEs, GUI apps). Interactive shells skip --shims here since
+# .zshrc runs `mise activate zsh`.
 if [[ -x $HOME/.local/bin/mise && :$PATH: != *:$HOME/.local/bin:* ]]; then
   path+=("$HOME/.local/bin")
+fi
+if [[ ! -o interactive ]] && (( $+commands[mise] )); then
+  eval "$(mise activate zsh --shims)"
 fi
 {{ if eq .machine "personal" }}
 if [[ -r ~/.orbstack/shell/init.zsh ]]; then

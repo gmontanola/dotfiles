@@ -1,28 +1,29 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
 [git_branch]
 truncation_length = 9
 truncation_symbol = ''
 ignore_branches = ['master', 'main']
 symbol = " "
 
-[env_var.MISE_ENV]
-format = '(\[mise [$env_value](bold purple)\]) '
-default = ""
+[mise]
 disabled = false
 
 [python]
 version_format = '${major}.${minor}'
 symbol = " "
 format = '[${symbol}(${version} )(\($virtualenv\) )]($style)'
+generic_venv_names = ['.venv', 'venv']
 
 [aws]
-symbol = "  "
+symbol = " "
+
+[gcloud]
+symbol = "󱇶 "
+format = '(on [$symbol$project]($style) )'
 
 [nodejs]
 symbol = " "
-
-[kubernetes]
-disabled = true
-detect_folders = ["helm"]
 
 [docker_context]
 disabled = true

@@ -7,7 +7,7 @@ ignore_branches = ['master', 'main']
 symbol = " "
 
 [mise]
-disabled = false
+disabled = true
 
 [python]
 version_format = '${major}.${minor}'
